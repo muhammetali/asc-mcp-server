@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
-import { readFileSync, existsSync, accessSync, constants as fsConstants } from 'fs';
+import { readFileSync, accessSync, constants as fsConstants } from 'fs';
+import { resolveKeyPath } from './key-path.js';
 
 interface TokenCache {
   token: string;
@@ -18,17 +19,21 @@ export function getToken(): string {
 
   const keyId = process.env.APP_STORE_CONNECT_KEY_ID;
   const issuerId = process.env.APP_STORE_CONNECT_ISSUER_ID;
-  const p8Path = process.env.APP_STORE_CONNECT_P8_PATH;
 
-  if (!keyId || !issuerId || !p8Path) {
+  if (!keyId || !issuerId) {
     throw new Error(
-      'Missing App Store Connect credentials. Ensure all required environment variables are set in .env file.'
+      'Missing App Store Connect credentials. Set APP_STORE_CONNECT_KEY_ID and APP_STORE_CONNECT_ISSUER_ID.'
     );
   }
 
-  // Validate P8 file exists and is readable before attempting to read
-  if (!existsSync(p8Path)) {
-    throw new Error('App Store Connect private key file not found. Check the configured path.');
+  // APP_STORE_CONNECT_P8_PATH is optional: see resolveKeyPath for the search chain.
+  const { path: p8Path, tried } = resolveKeyPath(keyId);
+  if (!p8Path) {
+    // Paths only, never key contents.
+    throw new Error(
+      `App Store Connect private key file not found (AuthKey_${keyId}.p8). Tried, in order:\n` +
+        tried.map((p) => `  - ${p}`).join('\n')
+    );
   }
   try {
     accessSync(p8Path, fsConstants.R_OK);

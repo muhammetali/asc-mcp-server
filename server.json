@@ -31,8 +31,8 @@
           "name": "APP_STORE_CONNECT_ISSUER_ID"
         },
         {
-          "description": "Absolute path to the App Store Connect .p8 private key file",
-          "isRequired": true,
+          "description": "Optional absolute path to the App Store Connect .p8 private key file. If unset or the file is missing, AuthKey_<KEY_ID>.p8 is searched in the working directory, ~/.appstoreconnect/private_keys and ~/private_keys",
+          "isRequired": false,
           "format": "string",
           "isSecret": true,
           "name": "APP_STORE_CONNECT_P8_PATH"

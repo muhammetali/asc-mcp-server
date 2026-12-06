@@ -98,13 +98,21 @@ Then configure the environment variables in your Claude settings (`~/.claude/set
       "args": ["/path/to/asc-mcp-server/dist/index.js"],
       "env": {
         "APP_STORE_CONNECT_KEY_ID": "YOUR_KEY_ID",
-        "APP_STORE_CONNECT_ISSUER_ID": "YOUR_ISSUER_ID",
-        "APP_STORE_CONNECT_P8_PATH": "/path/to/AuthKey_YOUR_KEY_ID.p8"
+        "APP_STORE_CONNECT_ISSUER_ID": "YOUR_ISSUER_ID"
       }
     }
   }
 }
 ```
+
+`APP_STORE_CONNECT_P8_PATH` is optional. The private key is located like this, first match wins:
+
+1. `APP_STORE_CONNECT_P8_PATH`, if it is set **and the file exists** (a path pointing at a missing file falls through instead of failing).
+2. `AuthKey_<KEY_ID>.p8` in the server's working directory.
+3. `~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8`
+4. `~/private_keys/AuthKey_<KEY_ID>.p8`
+
+If none exists, the error lists every path that was tried (paths only, never key contents). Do not point `APP_STORE_CONNECT_P8_PATH` at `~/.appstoreconnect/private_keys`: `altool` and release scripts treat it as a temporary copy directory and may delete it. Keep the key in a stable location and set the variable to it.
 
 ---
 

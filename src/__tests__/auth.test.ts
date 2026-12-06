@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import jwt from 'jsonwebtoken';
+import * as fs from 'fs';
 
 // Mock fs module
 vi.mock('fs', () => ({
@@ -49,10 +50,30 @@ describe('auth', () => {
     expect(() => getToken()).toThrow('Missing App Store Connect credentials');
   });
 
-  it('should throw when P8_PATH is missing', async () => {
-    process.env.APP_STORE_CONNECT_P8_PATH = '';
+  it('should not require P8_PATH when the key is found by search', async () => {
+    delete process.env.APP_STORE_CONNECT_P8_PATH;
+    vi.spyOn(jwt, 'sign').mockReturnValue('searched.jwt.token' as any);
     const { getToken } = await import('../auth.js');
-    expect(() => getToken()).toThrow('Missing App Store Connect credentials');
+    expect(getToken()).toBe('searched.jwt.token');
+  });
+
+  it('should list every tried path when no key file exists, without key contents', async () => {
+    delete process.env.APP_STORE_CONNECT_P8_PATH;
+    vi.mocked(fs.existsSync).mockReturnValue(false);
+    const { getToken } = await import('../auth.js');
+    let message = '';
+    try {
+      getToken();
+    } catch (error) {
+      message = (error as Error).message;
+    } finally {
+      // vi.fn mocks are not reset by restoreAllMocks; do not leak into later tests.
+      vi.mocked(fs.existsSync).mockReturnValue(true);
+    }
+    expect(message).toContain('private key file not found');
+    expect(message).toContain('AuthKey_TEST_KEY_ID.p8');
+    expect(message).toContain('.appstoreconnect');
+    expect(message).not.toContain('BEGIN PRIVATE KEY');
   });
 
   it('should generate JWT with correct structure', async () => {

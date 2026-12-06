@@ -7,7 +7,6 @@ startCommand:
     required:
       - appStoreConnectKeyId
       - appStoreConnectIssuerId
-      - appStoreConnectP8Path
     properties:
       appStoreConnectKeyId:
         type: string
@@ -17,7 +16,7 @@ startCommand:
         description: App Store Connect Issuer ID
       appStoreConnectP8Path:
         type: string
-        description: Absolute path to the App Store Connect .p8 private key file
+        description: Optional absolute path to the App Store Connect .p8 private key file (when omitted, AuthKey_<KEY_ID>.p8 is searched in the working directory, ~/.appstoreconnect/private_keys and ~/private_keys)
   commandFunction:
     |-
     (config) => ({ command: 'node', args: ['dist/index.js'], env: { APP_STORE_CONNECT_KEY_ID: config.appStoreConnectKeyId, APP_STORE_CONNECT_ISSUER_ID: config.appStoreConnectIssuerId, APP_STORE_CONNECT_P8_PATH: config.appStoreConnectP8Path } })
