@@ -22,7 +22,7 @@ npx vitest run src/__tests__/tools-review.test.ts   # Single test file
 **Entry point:** `src/index.ts` — registers all MCP tools via `server.tool()`, each with Zod schema validation and standardized error handling.
 
 **Core layers:**
-- `src/auth.ts` — JWT generation (ES256) with 20-min tokens, cached with 60s buffer. Requires 3 env vars: `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_P8_PATH`.
+- `src/auth.ts` — JWT generation (ES256) with 20-min tokens, cached with 60s buffer. Requires 2 env vars (`APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`); `APP_STORE_CONNECT_P8_PATH` is optional. Key file lookup lives in ONE place, `src/key-path.ts` (env path if the file exists, else `AuthKey_<KEY_ID>.p8` in cwd, `~/.appstoreconnect/private_keys`, `~/private_keys` — same order as goygoy `scripts/lib/asc_api.py`). Never log key contents; error messages list paths only.
 - `src/client.ts` — HTTP client wrapping fetch for ASC API. Functions: `ascGet`, `ascPost`, `ascPatch`, `ascDelete`, `ascUploadChunk`, `ascGetReport`, `ascGetAll` (paginated, max 20 pages). Parses JSON:API responses and throws `ASCClientError`.
 - `src/constants.ts` — Project locales (`en-US`, `tr`, `de-DE`, `es-MX`, `fr-FR`, `ru`, `ar-SA`), timeouts, pagination limits.
 
