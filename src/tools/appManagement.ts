@@ -56,6 +56,8 @@ export async function getAgeRating(appId: string): Promise<string> {
   md += `| **Parental Controls** | ${bool(a.parentalControls)} |\n`;
   md += `| **Health or Wellness Topics** | ${bool(a.healthOrWellnessTopics)} |\n`;
   md += `| **Age Assurance** | ${bool(a.ageAssurance)} |\n`;
+  md += `| **Shared Location** | ${bool(a.sharedLocation)} |\n`;
+  md += `| **Dating and Relationships** | ${bool(a.datingAndRelationships)} |\n`;
   md += `\n### Overrides\n\n`;
   md += `| Field | Value |\n`;
   md += `|-------|-------|\n`;
@@ -93,6 +95,8 @@ export async function updateAgeRating(
     parentalControls?: boolean;
     healthOrWellnessTopics?: boolean;
     ageAssurance?: boolean;
+    sharedLocation?: boolean;
+    datingAndRelationships?: boolean;
     // Override strings
     kidsAgeBand?: string;
     ageRatingOverride?: string;
