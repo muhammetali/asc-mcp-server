@@ -1008,6 +1008,8 @@ server.tool(
     parentalControls: z.boolean().optional().describe('Has parental controls'),
     healthOrWellnessTopics: z.boolean().optional().describe('Contains health or wellness topics'),
     ageAssurance: z.boolean().optional().describe('Age assurance implemented'),
+    sharedLocation: z.boolean().optional().describe('Lets people share their location with others (ASC API 4.6.1; currently affects only the Brazil rating)'),
+    datingAndRelationships: z.boolean().optional().describe('Offers dating or relationship features (ASC API 4.6.1; currently affects only the Brazil rating)'),
     // Overrides
     ageRatingOverride: z.enum(['NONE', 'SEVENTEEN_PLUS', 'UNRATED']).optional().describe('Manual age rating override'),
     koreaAgeRatingOverride: z.enum(['NONE', 'TWELVE_PLUS', 'FIFTEEN_PLUS', 'EIGHTEEN_PLUS']).optional().describe('Korea-specific override'),

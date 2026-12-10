@@ -50,6 +50,8 @@ describe('tools/appManagement', () => {
                 parentalControls: false,
                 healthOrWellnessTopics: false,
                 ageAssurance: false,
+                sharedLocation: true,
+                datingAndRelationships: false,
                 kidsAgeBand: null,
                 ageRatingOverride: null,
                 koreaAgeRatingOverride: null,
@@ -73,6 +75,8 @@ describe('tools/appManagement', () => {
       expect(result).toContain('Gambling (Simulated)');
       expect(result).toContain('Contests');
       expect(result).toContain('Messaging and Chat');
+      expect(result).toContain('Shared Location');
+      expect(result).toContain('Dating and Relationships');
       expect(result).toContain('User Generated Content');
     });
 
@@ -138,6 +142,33 @@ describe('tools/appManagement', () => {
       expect(result).toContain('lootBox');
       expect(result).toContain('true');
       expect(result).toContain('Updated successfully');
+    });
+
+    it('sends the ASC 4.6.1 sharedLocation and datingAndRelationships booleans in the PATCH body', async () => {
+      const fetchMock = vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({
+          data: {
+            id: 'ard-1', type: 'ageRatingDeclarations',
+            attributes: { sharedLocation: true, datingAndRelationships: false },
+          },
+        }), { status: 200 })
+      );
+      global.fetch = fetchMock;
+
+      const { updateAgeRating } = await import('../tools/appManagement.js');
+      const result = await updateAgeRating('ard-1', {
+        sharedLocation: true,
+        datingAndRelationships: false,
+      });
+
+      const [url, init] = fetchMock.mock.calls[0];
+      expect(String(url)).toContain('/v1/ageRatingDeclarations/ard-1');
+      expect(JSON.parse(init.body).data.attributes).toEqual({
+        sharedLocation: true,
+        datingAndRelationships: false,
+      });
+      expect(result).toContain('sharedLocation');
+      expect(result).toContain('datingAndRelationships');
     });
   });
 
